@@ -1,0 +1,264 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' data: blob:; connect-src 'none'; form-action 'none'">
+<title>ハッピョウヒョウカ｜発表を聞く側が相互評価し、集計して発表者に返す</title>
+<meta name="description" content="発表会の相互評価を、1台の端末を回して入力するか、紙の評価カードで集めて集計。観点ごとの平均・よかったところ・アドバイスを発表者ごとにまとめ、返却用の個人シートを印刷できます。自己評価とのくらべも。">
+<meta name="theme-color" content="#db2777">
+<meta property="og:title" content="ハッピョウヒョウカ｜発表を聞く側が相互評価し、集計して発表者に返す">
+<meta property="og:type" content="website">
+<meta property="og:description" content="発表会の相互評価を、1台の端末を回して入力するか、紙の評価カードで集めて集計。観点ごとの平均・よかったところ・アドバイスを発表者ごとにまとめ、返却用の個人シートを印刷できます。自己評価とのくらべも。">
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="icon" href="icon-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="ハッピョウヒョウカ">
+<style id="pagecss">@page{size:A4 portrait;margin:10mm}</style>
+<style>
+:root{--a:#db2777}
+:root{
+  --bg:#f4f6f8; --card:#fff; --text:#1f2a30; --muted:#67757d; --line:#e0e6ea; --line2:#bccad2;
+  --a3:color-mix(in srgb,var(--a) 13%,#fff); --a2:color-mix(in srgb,var(--a) 78%,#000);
+  --r:#e0453a; --b:#2f6fd6; --o:#f08a24; --g:#22a06b;
+  --shadow:0 6px 24px rgba(20,40,60,.08); --rad:18px;
+  --font:ui-rounded,"Hiragino Maru Gothic ProN","Hiragino Sans","Zen Maru Gothic","Yu Gothic UI","Meiryo",sans-serif;
+}
+@media (prefers-color-scheme:dark){
+  :root{--bg:#0f1417;--card:#181f23;--text:#e5ecef;--muted:#98a6ad;--line:#2a3439;--line2:#45535a;
+    --a3:color-mix(in srgb,var(--a) 22%,#181f23);--a2:color-mix(in srgb,var(--a) 60%,#fff);--shadow:0 6px 24px rgba(0,0,0,.4)}
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:var(--bg);color:var(--text);font-family:var(--font);font-size:15px;line-height:1.55}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer;border:0;background:none}
+.hide{display:none!important}
+.wrap{max-width:1200px;margin:0 auto;padding:10px 14px calc(60px + env(safe-area-inset-bottom))}
+header.top{display:flex;align-items:center;gap:10px;padding:6px 2px 10px;flex-wrap:wrap}
+.logo{display:flex;align-items:center;gap:9px;font-weight:800;font-size:21px;cursor:pointer}
+.logo .ic{width:40px;height:40px;border-radius:12px;background:var(--a);color:#fff;display:grid;place-items:center;font-size:22px;font-weight:900;flex:none;font-family:"Hiragino Sans",sans-serif}
+.logo small{display:block;font-size:11.5px;color:var(--muted);font-weight:700}
+.hdr-r{margin-left:auto;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+nav.tabs{display:flex;gap:6px;margin:0 0 14px;overflow-x:auto;padding-bottom:2px}
+nav.tabs button{flex:none;padding:9px 15px;border-radius:999px;font-weight:800;background:var(--card);border:2px solid var(--line);color:var(--muted)}
+nav.tabs button.on{background:var(--a);border-color:var(--a);color:#fff}
+.card{background:var(--card);border-radius:var(--rad);box-shadow:var(--shadow);padding:16px 18px;margin:0 0 14px;border:1px solid var(--line)}
+.card h2{font-size:17px;margin:0 0 10px;display:flex;align-items:center;gap:4px 10px;flex-wrap:wrap}
+.card h2 .sub{font-size:12.5px;color:var(--muted);font-weight:700}
+.card h2 .r{margin-left:auto;display:flex;gap:6px;flex-wrap:wrap}
+.card h3{font-size:15px;margin:14px 0 6px}
+.muted{color:var(--muted)}.small{font-size:13px}.b{font-weight:800}
+.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.lbl{font-weight:800;font-size:13.5px;margin:14px 0 6px}
+.lbl:first-child{margin-top:0}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;padding:9px 16px;border-radius:999px;font-weight:800;background:var(--a3);color:var(--a2);white-space:nowrap;transition:transform .12s}
+.btn:active{transform:scale(.96)}
+.btn.main{background:var(--a);color:#fff;box-shadow:0 8px 20px color-mix(in srgb,var(--a) 30%,transparent)}
+.btn.ghost{background:transparent;border:2px solid var(--line);color:var(--text)}
+.btn.sm{padding:6px 12px;font-size:13.5px}
+.btn.warn{background:var(--r);color:#fff}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.chips{display:flex;gap:6px;flex-wrap:wrap}
+.chip{display:inline-flex;align-items:center;gap:4px;padding:5px 12px;border-radius:999px;background:var(--bg);font-size:14px;font-weight:800;border:2px solid var(--line);white-space:nowrap}
+.chip.on{background:var(--a);border-color:var(--a);color:#fff}
+.chip.sm{padding:3px 9px;font-size:12.5px}
+.seg{display:inline-flex;background:var(--bg);border-radius:12px;padding:3px;gap:2px;flex-wrap:wrap;border:1px solid var(--line)}
+.seg button{padding:6px 11px;border-radius:9px;font-weight:800;font-size:13.5px;color:var(--muted)}
+.seg button.on{background:var(--card);color:var(--a2);box-shadow:0 1px 4px rgba(0,0,0,.12)}
+.inp{border:2px solid var(--line);border-radius:11px;padding:7px 10px;background:var(--card);min-width:0}
+.inp:focus{outline:none;border-color:var(--a)}
+.w100{width:100%}.w4{width:4.5em}.w6{width:6.5em}.w9{width:9.5em}.w12{width:13em}.w16{width:17em}
+input[type=date].inp{width:10.2em;padding:6px 6px}
+input[type=time].inp{width:7em;padding:6px 6px}
+textarea.inp{width:100%;min-height:110px;resize:vertical;line-height:1.6}
+.fld{display:block;margin:0 0 10px}
+.fld>span{display:block;font-weight:800;font-size:13px;margin-bottom:4px}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:0 16px}
+.grid3{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:0 14px}
+.ck{display:inline-flex;align-items:center;gap:5px;font-weight:700;font-size:14px;cursor:pointer;white-space:nowrap}
+.ck input{width:18px;height:18px;accent-color:var(--a)}
+.xbtn{width:30px;height:30px;border-radius:50%;color:var(--muted);font-weight:900;flex:none}
+.xbtn:hover{background:#ffe3e7;color:var(--r)}
+.note{background:var(--a3);border-radius:14px;padding:10px 14px;font-size:14px;font-weight:700;margin:0 0 12px}
+.warnbox{background:#fff3e0;color:#8a4b00;border-radius:14px;padding:10px 14px;font-size:14px;font-weight:700;margin:0 0 12px}
+@media (prefers-color-scheme:dark){.warnbox{background:#3a2a12;color:#ffcf8a}}
+.badge{display:inline-block;font-size:11.5px;font-weight:800;border-radius:6px;padding:1px 6px;background:var(--bg);border:1px solid var(--line);color:var(--muted)}
+.badge.on{background:var(--a3);color:var(--a2);border-color:transparent}
+.tblw{overflow-x:auto;border-radius:12px;border:1px solid var(--line)}
+table.t{border-collapse:collapse;width:100%;background:var(--card)}
+.t th,.t td{border:1px solid var(--line);padding:5px 8px;font-size:14px;vertical-align:middle}
+.t th{background:var(--bg);font-size:13px;text-align:left}
+.t td.n,.t th.n{text-align:center}
+.t input.inp{padding:4px 6px;border-radius:8px}
+.empty{padding:28px 10px;text-align:center;color:var(--muted);font-weight:700}
+.stat{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px;margin:0 0 14px}
+.stat>div{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:10px 14px}
+.stat b{display:block;font-size:24px;line-height:1.2}
+.stat span{font-size:12.5px;color:var(--muted);font-weight:800}
+footer{margin-top:20px;text-align:center}
+dialog{border:0;border-radius:20px;padding:0;max-width:min(640px,94vw);width:100%;background:var(--card);color:var(--text);box-shadow:0 20px 60px rgba(0,0,0,.3)}
+dialog::backdrop{background:rgba(10,20,30,.45)}
+.dlg-h{padding:14px 18px;font-weight:900;font-size:17px;border-bottom:1px solid var(--line);display:flex;align-items:center;gap:8px}
+.dlg-b{padding:14px 18px;max-height:70vh;overflow:auto}
+.dlg-f{padding:12px 18px;border-top:1px solid var(--line);display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap}
+#toast{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom));transform:translate(-50%,120px);background:#1f2a30;color:#fff;padding:10px 18px;border-radius:999px;font-weight:800;transition:transform .25s;z-index:99;display:flex;gap:10px;align-items:center;max-width:92vw}
+#toast.on{transform:translate(-50%,0)}
+#toast button{color:#9ee7ff;font-weight:900}
+#print{display:none}
+@media print{
+  body{background:#fff}
+  .wrap,dialog,#toast{display:none!important}
+  #print{display:block;color:#000;font-family:"Hiragino Sans","Yu Gothic","Meiryo",sans-serif}
+}
+@media (max-width:560px){.card{padding:14px 12px}.logo{font-size:19px}}
+
+/* ===== このアプリ ===== */
+.stars{display:flex;gap:4px}.stars button{font-size:30px;line-height:1;color:var(--line2);background:none;padding:0 2px}.stars button.on{color:#f5a623}
+.crit{border:1px solid var(--line);border-radius:12px;padding:8px 12px;margin:0 0 8px;background:var(--card)}
+.crit .ct{font-weight:900}
+.pcard{border:1px solid var(--line);border-radius:14px;padding:10px 12px;margin:0 0 10px;background:var(--card)}
+.pcard h3{margin:0 0 6px;display:flex;gap:8px;align-items:center}
+.cbar{display:flex;align-items:center;gap:8px;margin:3px 0;font-size:13px}.cbar b{width:8em}.cbar .bb{flex:1;height:12px;border-radius:99px;background:var(--bg);overflow:hidden}.cbar .bb i{display:block;height:100%;background:var(--a)}
+.cm{background:var(--bg);border-radius:10px;padding:6px 10px;margin:4px 0;font-size:14px}
+#pass{position:fixed;inset:0;z-index:50;background:var(--bg);overflow:auto;padding:16px}
+#pass .in{max-width:640px;margin:0 auto}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="top">
+    <div class="logo" id="logo"><div class="ic">評</div><div>ハッピョウヒョウカ<small>発表の相互評価</small></div></div>
+    <div class="hdr-r" id="hdrR"></div>
+  </header>
+  <nav class="tabs" id="tabs"></nav>
+  <main id="main"></main>
+  <footer class="small muted">データはこの端末（ブラウザ）の中だけに保存され、どこにも送信されません。ときどき「バックアップ」から書き出しを。</footer>
+</div>
+<div id="print"></div>
+<dialog id="dlg"></dialog>
+<div id="toast"><span id="toastMsg"></span><button id="toastBtn" class="hide"></button></div>
+<script>
+'use strict';
+/* ===== 共通の道具（_app-shell/base.js から入れたもの） ===== */
+const $=(s,r=document)=>r.querySelector(s), $$=(s,r=document)=>[...r.querySelectorAll(s)];
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const uid=()=>Math.random().toString(36).slice(2,9)+Date.now().toString(36).slice(-3);
+const clone=o=>JSON.parse(JSON.stringify(o));
+const sum=a=>a.reduce((x,y)=>x+(+y||0),0);
+const pad2=n=>String(n).padStart(2,'0');
+const WD='日月火水木金土';
+const ymd=d=>`${d.getFullYear()}-${pad2(d.getMonth()+1)}-${pad2(d.getDate())}`;
+const parseD=s=>{const [y,m,d]=String(s).split('-').map(Number);return new Date(y,(m||1)-1,d||1)};
+const jpD=s=>{if(!s)return '';const d=parseD(s);return `${d.getMonth()+1}/${d.getDate()}(${WD[d.getDay()]})`};
+let toastT;
+function toast(msg,btn,fn){const t=$('#toast');$('#toastMsg').textContent=msg;const b=$('#toastBtn');
+  if(btn){b.textContent=btn;b.classList.remove('hide');b.onclick=()=>{t.classList.remove('on');fn&&fn()}}else b.classList.add('hide');
+  t.classList.add('on');clearTimeout(toastT);toastT=setTimeout(()=>t.classList.remove('on'),btn?6000:2200)}
+function download(name,text,type='application/json'){const blob=text instanceof Blob?text:new Blob([text],{type:type+';charset=utf-8'});
+  const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();
+  setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},500)}
+function csvCell(v){v=String(v??'');return /[",\n]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v}
+function downloadCSV(name,rows){download(name,'﻿'+rows.map(r=>r.map(csvCell).join(',')).join('\r\n'),'text/csv')}
+function pickFile(accept){return new Promise(res=>{const i=document.createElement('input');i.type='file';i.accept=accept||'';
+  i.onchange=()=>{const f=i.files[0];if(!f)return res(null);const r=new FileReader();r.onload=()=>res({name:f.name,text:r.result});r.readAsText(f)};i.click()})}
+/* ダイアログ：html を出して、ボタンの data-v を返す */
+function dialogOpen(title,body,buttons=[['閉じる','ghost','close']],onOpen){
+  return new Promise(res=>{const d=$('#dlg');
+    d.innerHTML=`<div class="dlg-h">${title}</div><div class="dlg-b">${body}</div><div class="dlg-f">${buttons.map(([t,c,v])=>`<button class="btn ${c}" data-v="${v}">${t}</button>`).join('')}</div>`;
+    d.onclick=e=>{const b=e.target.closest('[data-v]');if(b&&b.parentElement.classList.contains('dlg-f')){const bi=[...b.parentElement.children].indexOf(b);const v=buttons[bi]&&buttons[bi][2]!==undefined?buttons[bi][2]:b.dataset.v;const data={};$$('[name]',d).forEach(el=>data[el.name]=el.type==='checkbox'?el.checked:el.value);d.close();res({v,data})}};
+    d.oncancel=()=>res({v:'close',data:{}});
+    d.showModal();onOpen&&onOpen(d)})}
+async function confirmBox(msg,ok='OK',cls='main'){const r=await dialogOpen('確認',`<div style="white-space:pre-wrap;font-weight:700">${esc(msg)}</div>`,[['やめる','ghost','no'],[ok,cls,'yes']]);return r.v==='yes'}
+/* 印刷：#print に html を入れて印刷 */
+function printHTML(html,page='A4 portrait',margin='10mm'){
+  $('#print').innerHTML=html;let st=$('#pagecss');if(!st){st=document.createElement('style');st.id='pagecss';document.head.appendChild(st)}
+  st.textContent=`@page{size:${page};margin:${margin}}`;setTimeout(()=>window.print(),80)}
+/* 名簿の貼り付けを1行1人に（番号・タブ・カンマ区切りでもOK） */
+function parseRoster(text){return String(text||'').split(/\r?\n/).map(l=>l.trim()).filter(Boolean).map((l,i)=>{
+  const cells=l.split(/\t|,|，/).map(s=>s.trim()).filter(Boolean);let no='',name=cells[0]||'';
+  if(cells.length>=2&&/^\d+$/.test(cells[0])){no=cells[0];name=cells[1]}else{const m=l.match(/^(\d+)[\s.．、:：]+(.+)$/);if(m){no=m[1];name=m[2].trim()}}
+  return {no:no||String(i+1),name}}).filter(r=>r.name)}
+function registerSW(){if('serviceWorker'in navigator&&location.protocol.startsWith('http'))navigator.serviceWorker.register('sw.js').catch(()=>{})}
+
+/* ===== このアプリ ===== */
+const KEY='happyo-hyoka.v1';
+const TODAY=()=>ymd(new Date());
+const DEF_CRIT=['声の大きさ・はっきり','内容の分かりやすさ','資料・見せ方の工夫','時間を守る'];
+function defaults(){return {v:1,events:[],cur:null,tab:'set'}}
+let S=defaults();
+function load(){try{const j=JSON.parse(localStorage.getItem(KEY)||'null');if(j&&j.v===1)S={...defaults(),...j}}catch(e){}}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){toast('保存できませんでした')}}
+const E=()=>S.events.find(e=>e.id===S.cur)||S.events[S.events.length-1]||null;
+const PR=(e,id)=>e.pres.find(p=>p.id===id);
+function stats(e,p){const R=e.revs.filter(r=>r.pid===p.id&&!r.self);const avg=e.crit.map((_,i)=>{const v=R.map(r=>r.sc[i]).filter(x=>x>0);return v.length?sum(v)/v.length:null});const all=avg.filter(x=>x!=null);
+  const self=e.revs.find(r=>r.pid===p.id&&r.self);return {R,avg,tot:all.length?sum(all)/all.length:null,good:R.map(r=>r.good).filter(Boolean),adv:R.map(r=>r.adv).filter(Boolean),self}}
+
+const TABS=[['set','発表会を作る'],['input','評価を入れる'],['result','結果'],['print','返す・印刷'],['bk','バックアップ']];
+function render(){const e=E();$('#tabs').innerHTML=TABS.map(([k,n])=>`<button class="${S.tab===k?'on':''}" data-tab="${k}">${n}</button>`).join('');
+  $('#hdrR').innerHTML=S.events.length?`<select class="inp b" id="eSel">${S.events.map(x=>`<option value="${x.id}" ${x===e?'selected':''}>${esc(x.name)}</option>`).join('')}</select>`:'';
+  if(!e&&!['set','bk'].includes(S.tab))S.tab='set';({set:vSet,input:vInput,result:vResult,print:vPrint,bk:vBk})[S.tab]()}
+function vSet(){const e=E();
+  $('#main').innerHTML=`<div class="card"><h2>発表会<span class="r"><button class="btn sm main" data-act="newEv">＋ 新しい発表会</button><button class="btn sm ghost" data-act="demo">お試し</button></span></h2>${!e?'<p class="small">発表する人（班）と、評価の観点を決めます。入力は <b>1台の端末を回して入れる</b> か、<b>紙の評価カードを印刷して先生が入れる</b> のどちらでも。</p>':''}</div>
+  ${e?`<div class="card"><h2>${esc(e.name)}<span class="r"><button class="btn sm warn" data-act="delEv">消す</button></span></h2>
+   <div class="grid2"><label class="fld"><span>名前</span><input class="inp w100" data-ef="name" value="${esc(e.name)}"></label><label class="fld"><span>日</span><input class="inp" type="date" data-ef="date" value="${e.date}"></label></div>
+   <label class="fld"><span>発表する人・班（1行に1つ。「1班：青木・井上」のようにメンバーも書けます）</span><textarea class="inp" id="presT" style="min-height:130px">${esc(e.pres.map(p=>p.name+(p.mem?'：'+p.mem:'')).join('\n'))}</textarea></label>
+   <label class="fld"><span>観点（1行に1つ・5段階で評価）</span><textarea class="inp" id="critT" style="min-height:100px">${esc(e.crit.join('\n'))}</textarea></label>
+   <div class="row"><label class="ck"><input type="checkbox" data-ec="named" ${e.named?'checked':''}>評価した人の名前を残す（先生だけが見る）</label><label class="ck"><input type="checkbox" data-ec="selfEval" ${e.selfEval?'checked':''}>発表者の自己評価も入れる</label></div></div>`:''}`}
+function vInput(){const e=E();const cnt=p=>e.revs.filter(r=>r.pid===p.id&&!r.self).length;
+  $('#main').innerHTML=`<div class="card"><h2>評価を入れる</h2><div class="row"><button class="btn main" data-act="pass">📱 端末を回して入れる</button><button class="btn" data-act="printCards">🖨 紙の評価カード</button><button class="btn ghost" data-act="teacher">紙のカードを先生が入れる</button></div><p class="small muted">「端末を回して」は、聞いた人が1人ずつ入れて「次の人へ」を押します。ほかの人の評価は見えません。</p></div>
+  <div class="card"><h2>集まった数</h2><div class="tblw"><table class="t"><tr><th>発表</th><th class="n">評価の数</th>${e.selfEval?'<th>自己評価</th>':''}</tr>${e.pres.map(p=>`<tr><td class="b">${esc(p.name)}</td><td class="n">${cnt(p)}</td>${e.selfEval?`<td>${e.revs.some(r=>r.pid===p.id&&r.self)?'✓':`<button class="btn sm ghost" data-self="${p.id}">入れる</button>`}</td>`:''}</tr>`).join('')}</table></div></div>`}
+function formHTML(e,pid,opt={}){return `${opt.pickP?`<label class="fld"><span>どの発表？</span><select class="inp w100" name="pid">${e.pres.map(p=>`<option value="${p.id}" ${p.id===pid?'selected':''}>${esc(p.name)}</option>`).join('')}</select></label>`:''}${e.named&&!opt.self?`<label class="fld"><span>あなたの名前</span><input class="inp w100" name="who"></label>`:''}
+  ${e.crit.map((c,i)=>`<div class="crit"><div class="ct">${esc(c)}</div><div class="stars" data-stars="${i}">${[1,2,3,4,5].map(n=>`<button type="button" data-st="${i}:${n}">★</button>`).join('')}</div><input type="hidden" name="s${i}" value="0"></div>`).join('')}
+  <label class="fld"><span>${opt.self?'うまくできたところ':'よかったところ'}</span><textarea class="inp" name="good" style="min-height:60px"></textarea></label><label class="fld"><span>${opt.self?'次はこうしたい':'こうするともっとよくなる'}</span><textarea class="inp" name="adv" style="min-height:60px"></textarea></label>`}
+function bindStars(root){root.querySelectorAll('[data-st]').forEach(b=>b.onclick=()=>{const [i,n]=b.dataset.st.split(':').map(Number);root.querySelector(`[name=s${i}]`).value=n;root.querySelectorAll(`[data-st^="${i}:"]`).forEach(x=>x.classList.toggle('on',+x.dataset.st.split(':')[1]<=n))})}
+function readRev(e,d,pid,self){return {id:uid(),pid,self:!!self,who:(d.who||'').trim(),sc:e.crit.map((_,i)=>+d['s'+i]||0),good:(d.good||'').trim(),adv:(d.adv||'').trim(),t:Date.now()}}
+// 回して入れる画面
+let PS=null;
+function passOpen(){const e=E();PS={pi:0,n:0};const el=document.createElement('div');el.id='pass';document.body.appendChild(el);passDraw()}
+function passDraw(){const e=E(),el=$('#pass');const p=e.pres[PS.pi];
+  el.innerHTML=`<div class="in"><div class="row" style="margin-bottom:8px"><b style="font-size:18px">${esc(e.name)}</b><span class="small muted">この端末で ${PS.n} 人が入れました</span><button class="btn sm ghost" data-px="close" style="margin-left:auto">✕ おわる（先生）</button></div>
+   <div class="card"><label class="fld"><span>評価する発表</span><select class="inp w100" id="ppick" style="font-size:18px">${e.pres.map((x,i)=>`<option value="${i}" ${i===PS.pi?'selected':''}>${esc(x.name)}</option>`).join('')}</select></label><div id="pf">${formHTML(e,p.id)}</div>
+   <div class="row" style="margin-top:10px"><button class="btn main" data-px="send" style="font-size:18px;padding:12px 24px">送る → 次の人へ</button></div></div></div>`;bindStars(el);$('#ppick').onchange=ev=>{PS.pi=+ev.target.value;passDraw()}}
+const ACT={
+  newEv(){const e={id:uid(),name:'発表会',date:TODAY(),pres:[],crit:[...DEF_CRIT],revs:[],named:false,selfEval:true};S.events.push(e);S.cur=e.id;S.tab='set';save();render()},
+  async delEv(){if(await confirmBox('この発表会と評価を消しますか？','消す','warn')){S.events=S.events.filter(x=>x!==E());S.cur=null;save();render()}},
+  pass(){if(!E().pres.length)return toast('発表する人を入れてください');passOpen()},
+  async teacher(){const e=E();let more=true;while(more){const r=await dialogOpen('紙のカードを入れる',formHTML(e,e.pres[0]?.id,{pickP:true}),[['おわる','ghost','no'],['入れて次のカード','main','ok']],d=>bindStars(d));if(r.v!=='ok')break;e.revs.push(readRev(e,r.data,r.data.pid));save();toast('入れました')}render()},
+  printCards(){const e=E();const card=p=>`<div style="border:.4mm dashed #888;padding:3mm 4mm;page-break-inside:avoid;font-family:sans-serif;font-size:10pt"><b style="font-size:11pt">${esc(e.name)}　評価カード</b><div style="margin:1mm 0">発表：<b>${esc(p?p.name:'　　　　　　　　')}</b>${e.named?'　評価した人：＿＿＿＿＿＿':''}</div>${e.crit.map(c=>`<div style="display:flex;justify-content:space-between;border-bottom:.2mm solid #ccc;padding:1mm 0"><span>${esc(c)}</span><span>1・2・3・4・5</span></div>`).join('')}<div style="margin-top:1.5mm">よかったところ</div><div style="height:9mm;border-bottom:.2mm solid #999"></div><div style="margin-top:1mm">こうするともっとよくなる</div><div style="height:9mm;border-bottom:.2mm solid #999"></div></div>`;
+    printHTML(`<div style="display:grid;grid-template-columns:1fr 1fr;gap:4mm">${(e.pres.length?e.pres:[null]).flatMap(p=>[card(p),card(p)]).join('')}</div>`)},
+  csv(){const e=E();downloadCSV(`発表評価_${e.name}.csv`,[['発表','自己評価',...(e.named?['評価した人']:[]),...e.crit,'よかったところ','アドバイス'],...e.revs.map(r=>[PR(e,r.pid)?.name||'',r.self?'自己':'',...(e.named?[r.who]:[]),...r.sc,r.good,r.adv])])},
+  printSheets(){const e=E();printHTML(e.pres.map(p=>{const s=stats(e,p);return `<div style="font-family:sans-serif;page-break-after:always;padding:2mm"><h2 style="margin:0 0 2mm">${esc(e.name)}　発表のふりかえり</h2><div style="font-size:14pt;font-weight:700;margin-bottom:3mm">${esc(p.name)}${p.mem?`<span style="font-size:10pt;font-weight:400">（${esc(p.mem)}）</span>`:''}</div>
+     <table style="border-collapse:collapse;width:100%;font-size:11pt">${'<tr><th style="border:.3mm solid #333;padding:2mm;background:#eee;text-align:left">観点</th><th style="border:.3mm solid #333;padding:2mm;background:#eee">みんなから（平均）</th>'+(s.self?'<th style="border:.3mm solid #333;padding:2mm;background:#eee">自分</th>':'')+'</tr>'}${e.crit.map((c,i)=>`<tr><td style="border:.3mm solid #333;padding:2mm">${esc(c)}</td><td style="border:.3mm solid #333;padding:2mm;text-align:center">${s.avg[i]!=null?`${'★'.repeat(Math.round(s.avg[i]))}${'☆'.repeat(5-Math.round(s.avg[i]))} ${s.avg[i].toFixed(1)}`:'—'}</td>${s.self?`<td style="border:.3mm solid #333;padding:2mm;text-align:center">${s.self.sc[i]||'—'}</td>`:''}</tr>`).join('')}</table>
+     <h3 style="margin:4mm 0 1mm">よかったところ（${s.good.length}）</h3>${s.good.map(g=>`<div style="border-left:1mm solid #db2777;padding:1mm 3mm;margin:1mm 0;font-size:10.5pt">${esc(g)}</div>`).join('')||'<div style="color:#888">—</div>'}
+     <h3 style="margin:4mm 0 1mm">こうするともっとよくなる（${s.adv.length}）</h3>${s.adv.map(g=>`<div style="border-left:1mm solid #2f6fde;padding:1mm 3mm;margin:1mm 0;font-size:10.5pt">${esc(g)}</div>`).join('')||'<div style="color:#888">—</div>'}
+     <div style="margin-top:5mm;font-size:10.5pt">読んで思ったこと：</div><div style="height:16mm;border-bottom:.3mm solid #999"></div></div>`}).join(''))},
+  demo(){const e={id:uid(),name:'お試し 調べ学習の発表会',date:TODAY(),pres:['1班','2班','3班','4班'].map((n,i)=>({id:uid(),name:n,mem:['青木・井上・上田','江口・小川・加藤','木村・工藤・小林','佐藤・鈴木・高橋'][i]})),crit:[...DEF_CRIT],revs:[],named:false,selfEval:true};
+    const goods=['グラフが見やすかった','声が大きくて聞きやすかった','クイズがあって楽しかった','まとめが分かりやすかった','実物を見せてくれた'],advs=['もう少しゆっくり話すとよい','字を大きくするとよい','時間が少しオーバーした','前を見て話すとよい',''];let sd=4;const rnd=()=>(sd=(sd*16807)%2147483647)/2147483647;
+    e.pres.forEach((p,pi)=>{for(let k=0;k<12;k++)e.revs.push({id:uid(),pid:p.id,self:false,who:'',sc:e.crit.map(()=>Math.min(5,Math.max(1,Math.round(3+pi*.3+rnd()*2-.6)))),good:rnd()<.7?goods[Math.floor(rnd()*goods.length)]:'',adv:advs[Math.floor(rnd()*advs.length)],t:0});e.revs.push({id:uid(),pid:p.id,self:true,sc:e.crit.map(()=>2+Math.floor(rnd()*3)),good:'調べたことをまとめられた',adv:'もっと練習したい'})});S.events.push(e);S.cur=e.id;S.tab='result';save();render()},
+  export(){download(`ハッピョウヒョウカ_${TODAY()}.json`,JSON.stringify(S))},
+  async import(){const f=await pickFile('.json');if(!f)return;try{const j=JSON.parse(f.text);if(j.v!==1||!j.events)throw 0;if(await confirmBox('今のデータを置きかえますか？','置きかえる')){S={...defaults(),...j};save();render()}}catch(e){toast('読み込めないファイルです')}},
+  async wipe(){if(await confirmBox('すべて消しますか？','消す','warn')){S=defaults();save();render()}}
+};
+function vResult(){const e=E();const rows=e.pres.map(p=>({p,s:stats(e,p)}));
+  $('#main').innerHTML=`<div class="card"><h2>結果<span class="r"><button class="btn sm ghost" data-act="csv">CSV</button></span></h2><div class="tblw"><table class="t"><tr><th>発表</th><th class="n">数</th>${e.crit.map(c=>`<th class="n small">${esc(c)}</th>`).join('')}<th class="n">平均</th></tr>${rows.map(({p,s})=>`<tr><td class="b">${esc(p.name)}</td><td class="n">${s.R.length}</td>${s.avg.map(v=>`<td class="n">${v!=null?v.toFixed(1):'—'}</td>`).join('')}<td class="n b">${s.tot!=null?s.tot.toFixed(2):'—'}</td></tr>`).join('')}</table></div></div>
+  ${rows.map(({p,s})=>`<div class="pcard"><h3>${esc(p.name)}<span class="small muted">${esc(p.mem||'')}</span><span class="badge" style="margin-left:auto">${s.R.length}人</span></h3>${e.crit.map((c,i)=>`<div class="cbar"><b class="small">${esc(c)}</b><div class="bb"><i style="width:${(s.avg[i]||0)/5*100}%"></i></div><span class="small b">${s.avg[i]!=null?s.avg[i].toFixed(1):'—'}</span>${s.self?`<span class="small muted" title="自己評価">自分 ${s.self.sc[i]||'—'}</span>`:''}</div>`).join('')}
+   <details><summary class="small b" style="cursor:pointer;margin-top:6px">コメント（よかった ${s.good.length}・アドバイス ${s.adv.length}）</summary>${s.good.map(g=>`<div class="cm">👍 ${esc(g)}</div>`).join('')}${s.adv.map(g=>`<div class="cm">💡 ${esc(g)}</div>`).join('')}<div class="small muted" style="margin-top:6px">ふさわしくないコメントは「返す・印刷」の前に消せます：</div>${s.R.filter(r=>r.good||r.adv).map(r=>`<div class="row small"><span style="flex:1">${esc(r.good)} ／ ${esc(r.adv)}</span><button class="xbtn" data-rdel="${r.id}">✕</button></div>`).join('')}</details></div>`).join('')}`}
+function vPrint(){$('#main').innerHTML=`<div class="card"><h2>発表者に返す</h2><p class="small">発表者ごとに、観点の平均（★）・自己評価・みんなのコメントを1枚にまとめます。</p><button class="btn main" data-act="printSheets">🖨 個人シートを印刷</button></div>`}
+function vBk(){$('#main').innerHTML=`<div class="card"><h2>バックアップ</h2><div class="row"><button class="btn main" data-act="export">書き出す</button><button class="btn ghost" data-act="import">読み込む</button><button class="btn warn" data-act="wipe">すべて消す</button></div></div>`}
+document.addEventListener('click',async ev=>{
+  const px=ev.target.closest('[data-px]');if(px){const e=E();if(px.dataset.px==='close'){if(!(await confirmBox('入力を終わりますか？','終わる')))return;$('#pass').remove();render();return}
+    const d={};$$('#pass [name]').forEach(el=>d[el.name]=el.value);const r=readRev(e,d,e.pres[PS.pi].id);if(!r.sc.some(x=>x))return toast('★を選んでください');e.revs.push(r);save();PS.n++;PS.pi=(PS.pi+1)%e.pres.length;passDraw();scrollTo(0,0);toast('送りました。次の人へどうぞ');return}
+  const t=ev.target.closest('[data-tab]');if(t){S.tab=t.dataset.tab;save();render();return}
+  const sl=ev.target.closest('[data-self]');if(sl){const e=E();const p=PR(e,sl.dataset.self);const r=await dialogOpen(`${esc(p.name)}　自己評価`,formHTML(e,p.id,{self:true}),[['やめる','ghost','no'],['入れる','main','ok']],d=>bindStars(d));if(r.v==='ok'){e.revs.push(readRev(e,r.data,p.id,true));save();render()}return}
+  const rd=ev.target.closest('[data-rdel]');if(rd){const e=E();const r=e.revs.find(x=>x.id===rd.dataset.rdel);r.good='';r.adv='';save();render();return}
+  const a=ev.target.closest('[data-act]');if(a&&ACT[a.dataset.act]&&!a.closest('dialog'))ACT[a.dataset.act](a)});
+document.addEventListener('change',ev=>{const el=ev.target,e=E();if(el.id==='eSel'){S.cur=el.value}else if(el.dataset.ef){e[el.dataset.ef]=el.value}else if(el.dataset.ec){e[el.dataset.ec]=el.checked}
+  else if(el.id==='presT'){const lines=el.value.split(/\r?\n/).map(l=>l.trim()).filter(Boolean);e.pres=lines.map(l=>{const [n,...m]=l.split(/[：:]/);const old=e.pres.find(p=>p.name===n.trim());return {id:old?old.id:uid(),name:n.trim(),mem:m.join('：').trim()}})}
+  else if(el.id==='critT'){const nc=el.value.split(/\r?\n/).map(l=>l.trim()).filter(Boolean);if(e.revs.length&&nc.length!==e.crit.length){toast('評価が入っているので、観点の数は変えられません（名前は変えられます）');render();return}e.crit=nc}else return;save();render()});
+$('#logo').onclick=()=>{S.tab='set';render()};
+load();render();registerSW();
+</script>
+<script>/*ZM ぞえもんのマーク*/(function(){if(document.querySelector('.zm-badge,.zm-foot'))return;const I='data:image/webp;base64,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';const st=document.createElement('style');st.textContent='.zm-badge{margin-left:auto;display:inline-flex;align-items:center;gap:6px;padding:2px 10px 2px 2px;border:1px solid #e7e5e4;border-radius:999px;background:#fff;color:#57534e;font-size:12px;font-weight:700;white-space:nowrap;line-height:1}.zm-badge img{width:28px;height:28px;border-radius:50%;border:1px solid #d6d3d1;display:block}.zm-foot{margin-top:12px;display:flex;align-items:center;justify-content:center;gap:6px;font-size:12px;color:#78716c}.zm-foot img{width:22px;height:22px;border-radius:50%;border:1px solid #d6d3d1;display:block}@media print{.zm-badge,.zm-foot{display:none!important}}';document.head.appendChild(st);const h=document.querySelector('header.top');if(h){const b=document.createElement('span');b.className='zm-badge';b.title='ぞえもんの先生アプリ';b.innerHTML='<img src="'+I+'" alt="ぞえもん">ぞえもん';h.appendChild(b)}const f=document.querySelector('footer');if(f){const d=document.createElement('div');d.className='zm-foot';d.innerHTML='<img src="'+I+'" alt=""><span>ぞえもんの先生アプリ　© 2026 zoemon-lab</span>';f.appendChild(d)}})();/*/ZM*/</script>
+</body>
+</html>

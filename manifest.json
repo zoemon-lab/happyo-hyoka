@@ -1,0 +1,27 @@
+{
+  "name": "ハッピョウヒョウカ｜発表の相互評価",
+  "short_name": "ハッピョウヒョウカ",
+  "description": "発表会の相互評価を、1台の端末を回して入力するか、紙の評価カードで集めて集計。観点ごとの平均・よかったところ・アドバイスを発表者ごとにまとめ、返却用の個人シートを印刷できます。自己評価とのくらべも。",
+  "id": "/happyo-hyoka/",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#f4f6f8",
+  "theme_color": "#db2777",
+  "lang": "ja",
+  "icons": [
+    {
+      "src": "icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}
